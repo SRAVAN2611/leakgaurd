@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "start": "concurrently \"python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir backend\" \"vite\"",
+    "start": "concurrently \"python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir backend\" \"vite --open\"",
+    "leakguard": "concurrently \"python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir backend\" \"vite --open\"",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
