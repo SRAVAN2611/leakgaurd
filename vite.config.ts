@@ -21,5 +21,15 @@ export default defineConfig(async ({ mode }) => {
     plugins,
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,
+    server: {
+      port: 3000,
+      strictPort: true,
+      host: '127.0.0.1',
+    },
+    preview: {
+      port: 3000,
+      strictPort: true,
+      host: '127.0.0.1',
+    },
   };
 })

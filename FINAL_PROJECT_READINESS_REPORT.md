@@ -56,5 +56,5 @@ npm run dev
 ---
 
 ## Access Points
-- **Web Dashboard Application**: `http://localhost:5173`
+- **Web Dashboard Application**: `http://localhost:3000` (or `http://127.0.0.1:3000`)
 - **FastAPI OpenAPI Documentation**: `http://127.0.0.1:8000/docs`

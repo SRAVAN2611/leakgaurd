@@ -61,7 +61,7 @@ uvicorn app.main:app --reload --port 8000
 # In the project root directory
 npm install
 
-# Start Vite dev server (runs on http://localhost:5173)
+# Start Vite dev server (runs on dedicated port http://localhost:3000)
 npm run dev
 ```
 

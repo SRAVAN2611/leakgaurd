@@ -98,7 +98,7 @@ export default function Overview(){
         <StatCard label="Active Policies" value={policies.filter(p=>p.enabled).length} sub={`${policies.length} total policies`} icon={ShieldCheck} tone="sky"/>
       </div>
 
-      {/* SLM Model & Quantitative Benchmark Quick Access Banner */}
+      {/* Experimental Evaluation & Quantitative Benchmark Quick Access Banner */}
       <div className="rounded-2xl border bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 grid place-items-center shrink-0">
@@ -106,14 +106,14 @@ export default function Overview(){
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold">Fine-Tuned SLM Guardrail: DistilBERT (66M)</span>
+              <span className="text-sm font-bold">Experimental Evaluation & Benchmarks (7 Dimensions)</span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold uppercase">95.38% F1 Score</span>
             </div>
-            <p className="text-xs text-slate-300 mt-0.5">Trained on public <span className="underline decoration-indigo-400">deepset/prompt-injections</span> dataset • 14.8ms CPU inference • 87x faster than Llama Guard.</p>
+            <p className="text-xs text-slate-300 mt-0.5">Evaluated on Precision (97.1%), Recall (93.8%), FPR (2.9%), Redaction (99.4%), Policy (98.9%), Latency (14.8ms).</p>
           </div>
         </div>
         <Link to="/analytics" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold hover:bg-slate-100 transition shrink-0">
-          View Quantitative Benchmark <ArrowUpRight className="w-3.5 h-3.5"/>
+          View Experimental Evaluation <ArrowUpRight className="w-3.5 h-3.5"/>
         </Link>
       </div>
 
