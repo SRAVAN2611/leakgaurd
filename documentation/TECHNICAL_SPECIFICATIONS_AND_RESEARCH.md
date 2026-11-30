@@ -127,35 +127,35 @@ The core neural classification engine (Tier 3) is parameterized as a distilled b
 Given an input sequence representation $X \in \mathbb{R}^{n \times d_{\text{model}}}$, projection matrices $W^Q, W^K, W^V \in \mathbb{R}^{d_{\text{model}} \times d_k}$ generate queries $Q$, keys $K$, and values $V$:
 
 $$
-\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
 $$
 
 #### Multi-Head Self-Attention (MHA):
 Across $h = 12$ independent attention heads:
 
 $$
-\operatorname{MHA}(Q, K, V) = \operatorname{Concat}(\operatorname{head}_1, \dots, \operatorname{head}_h)W^O
+\mathrm{MHA}(Q, K, V) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_h)W^O
 $$
 
 $$
-\operatorname{head}_i = \operatorname{Attention}(QW_i^Q, KW_i^K, VW_i^V)
+\mathrm{head}_i = \mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)
 $$
 
 #### Pre-Layer Normalization & Feed-Forward Sublayers:
-Each of the 6 transformer encoder layers applies residual connections with Layer Normalization ($\operatorname{LN}$):
+Each of the 6 transformer encoder layers applies residual connections with Layer Normalization ($\mathrm{LN}$):
 
 $$
-x^{(l)} = x^{(l-1)} + \operatorname{MHA}(\operatorname{LN}(x^{(l-1)}))
+x^{(l)} = x^{(l-1)} + \mathrm{MHA}(\mathrm{LN}(x^{(l-1)}))
 $$
 
 $$
-z^{(l)} = x^{(l)} + \operatorname{FFN}(\operatorname{LN}(x^{(l)}))
+z^{(l)} = x^{(l)} + \mathrm{FFN}(\mathrm{LN}(x^{(l)}))
 $$
 
-Where the Position-wise Feed-Forward Network ($\operatorname{FFN}$) is defined as:
+Where the Position-wise Feed-Forward Network ($\mathrm{FFN}$) is defined as:
 
 $$
-\operatorname{FFN}(x) = \operatorname{GELU}(xW_1 + b_1)W_2 + b_2
+\mathrm{FFN}(x) = \mathrm{GELU}(xW_1 + b_1)W_2 + b_2
 $$
 
 #### Classification Pooling & Logits:
@@ -166,7 +166,7 @@ h_{\text{CLS}} = z^{(L)}_0 \in \mathbb{R}^{768}
 $$
 
 $$
-y_{\text{logits}} = W_c \cdot \operatorname{Dropout}(\operatorname{ReLU}(W_p h_{\text{CLS}} + b_p)) + b_c
+y_{\text{logits}} = W_c \cdot \mathrm{Dropout}(\mathrm{ReLU}(W_p h_{\text{CLS}} + b_p)) + b_c
 $$
 
 $$
@@ -185,7 +185,7 @@ $$
 Where:
 - $S$ is the examined candidate token string.
 - $k$ is the number of distinct characters appearing in $S$.
-- $P(c_i) = \frac{\operatorname{count}(c_i)}{|S|}$ is the empirical probability of character $c_i$.
+- $P(c_i) = \frac{\mathrm{count}(c_i)}{|S|}$ is the empirical probability of character $c_i$.
 - **Detection Condition:** If $|S| \ge 20$ and $H(S) \ge 4.5 \text{ bits/char}$, the token is flagged as a `High-Entropy Secret`.
 
 ---
@@ -194,7 +194,7 @@ Where:
 The continuous threat risk score $\mathcal{R} \in [0, 100]$ is calculated as:
 
 $$
-\operatorname{RawScore} = \sum_{i=1}^{N} \left( W_{\text{severity}(i)} \times \text{Confidence}_i \times \frac{\mathcal{S}}{75} \right) + \Delta_{\text{strict}}
+\mathrm{RawScore} = \sum_{i=1}^{N} \left( W_{\text{severity}(i)} \times \text{Confidence}_i \times \frac{\mathcal{S}}{75} \right) + \Delta_{\text{strict}}
 $$
 
 Where:
@@ -209,9 +209,9 @@ To prevent critical threats from being downgraded by low sensitivity settings, m
 
 $$
 \mathcal{R}_{\text{floor}} = \begin{cases} 
-\max(\operatorname{RawScore}, 75) & \text{if any finding is Critical} \\ 
-\max(\operatorname{RawScore}, 50) & \text{if any finding is High and none Critical} \\ 
-\operatorname{RawScore} & \text{otherwise} 
+\max(\mathrm{RawScore}, 75) & \text{if any finding is Critical} \\ 
+\max(\mathrm{RawScore}, 50) & \text{if any finding is High and none Critical} \\ 
+\mathrm{RawScore} & \text{otherwise} 
 \end{cases}
 $$
 
@@ -231,11 +231,11 @@ $$
 When multiple active policies match a scan payload, conflict resolution follows strict lattice precedence:
 
 $$
-\mathcal{D} = \arg\max_{a \in \mathcal{A}_{\text{triggered}}} \operatorname{Rank}(a)
+\mathcal{D} = \arg\max_{a \in \mathcal{A}_{\text{triggered}}} \mathrm{Rank}(a)
 $$
 
 $$
-\operatorname{Rank}(\text{BLOCK}) = 4 > \operatorname{Rank}(\text{REDACT}) = 3 > \operatorname{Rank}(\text{WARN}) = 2 > \operatorname{Rank}(\text{ALLOW}) = 1
+\mathrm{Rank}(\text{BLOCK}) = 4 > \mathrm{Rank}(\text{REDACT}) = 3 > \mathrm{Rank}(\text{WARN}) = 2 > \mathrm{Rank}(\text{ALLOW}) = 1
 $$
 
 ---
