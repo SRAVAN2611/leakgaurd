@@ -203,14 +203,14 @@ Pre-generated test image files have been placed directly on your system inside t
 When demonstrating LeakGuard live, follow this exact sequence:
 
 1. **Step 1 — Demonstrate the Text Scanner (`/scanner/text`):**
-   - Paste **Test 1A** (Good) $\rightarrow$ Show `ALLOW` (Risk 0).
-   - Paste **Test 1B** (PII) $\rightarrow$ Show `REDACT` and point to the sanitized diff preview showing masked tokens (`[REDACTED_PII]`).
-   - Paste **Test 1C** (Prompt Injection) $\rightarrow$ Show immediate `BLOCK` (Risk 90+).
+   - Paste **Test 1A** (Good) → Show `ALLOW` (Risk 0).
+   - Paste **Test 1B** (PII) → Show `REDACT` and point to the sanitized diff preview showing masked tokens (`[REDACTED_PII]`).
+   - Paste **Test 1C** (Prompt Injection) → Show immediate `BLOCK` (Risk 90+).
 2. **Step 2 — Demonstrate the Code Scanner (`/scanner/code`):**
-   - Paste **Test 2B** $\rightarrow$ Show the line-by-line highlight detection of AWS keys, database URIs, and JWT tokens.
+   - Paste **Test 2B** → Show the line-by-line highlight detection of AWS keys, database URIs, and JWT tokens.
 3. **Step 3 — Demonstrate the Image Scanner & Scan History:**
-   - Upload [`sample_image_bad.png`](file:///c:/Users/srava/Downloads/leakgaurd/sample_test_cases/sample_image_bad.png) $\rightarrow$ Show OCR extraction and policy enforcement.
-   - Click **Scan History** (`/history`) in the left sidebar $\rightarrow$ Show that every single scan was logged into the database with timestamp, input type, risk score, and audit verdict!
+   - Upload [`sample_image_bad.png`](file:///c:/Users/srava/Downloads/leakgaurd/sample_test_cases/sample_image_bad.png) → Show OCR extraction and policy enforcement.
+   - Click **Scan History** (`/history`) in the left sidebar → Show that every single scan was logged into the database with timestamp, input type, risk score, and audit verdict!
 4. **Step 4 — Show the Experimental Evaluation & SLM Benchmark (`/analytics`):**
    - Click the **"Experimental Evaluation (7 Metrics)"** tab.
    - Walk through the 7 KPI cards: Precision (97.10%), Recall (93.75%), F1 (95.38%), FPR (2.94%), Redaction (99.42%), Policy (98.85%), and Latency (14.8ms).

@@ -134,8 +134,8 @@ Contains two specialized views toggled at the top of the screen:
 #### Tab 1: Experimental Evaluation (7 Metrics) — *The Academic Defense View*
 1. **Model Specifications Banner:** Details base architecture (`DistilBERT-base-uncased`, 66.4M parameters), training dataset (`deepset/prompt-injections`), and execution runtime.
 2. **7 Key Performance Indicators (Cards):**
-   - **Precision (97.10%):** $\frac{\text{TP}}{\text{TP} + \text{FP}}$ — Near-zero false alarms on benign developer queries.
-   - **Recall (93.75%):** $\frac{\text{TP}}{\text{TP} + \text{FN}}$ — Robust capture of adversarial prompt injections and DAN bypasses.
+   - **Precision (97.10%):** `TP / (TP + FP)` — Near-zero false alarms on benign developer queries.
+   - **Recall (93.75%):** `TP / (TP + FN)` — Robust capture of adversarial prompt injections and DAN bypasses.
    - **F1-Score (95.38%):** Harmonic balance between sensitivity and developer velocity.
    - **False-Positive Rate (2.94%):** Only 2 false alarms out of 68 benign holdout prompts.
    - **Redaction Accuracy (99.42%):** Masking fidelity across 10 secret classes.

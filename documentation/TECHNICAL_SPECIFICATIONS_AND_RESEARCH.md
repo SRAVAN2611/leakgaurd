@@ -126,46 +126,66 @@ The core neural classification engine (Tier 3) is parameterized as a distilled b
 #### Scaled Dot-Product Attention:
 Given an input sequence representation $X \in \mathbb{R}^{n \times d_{\text{model}}}$, projection matrices $W^Q, W^K, W^V \in \mathbb{R}^{d_{\text{model}} \times d_k}$ generate queries $Q$, keys $K$, and values $V$:
 
-$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
+$$
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+$$
 
 #### Multi-Head Self-Attention (MHA):
 Across $h = 12$ independent attention heads:
 
-$$\text{MHA}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O$$
+$$
+\operatorname{MHA}(Q, K, V) = \operatorname{Concat}(\operatorname{head}_1, \dots, \operatorname{head}_h)W^O
+$$
 
-$$\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
+$$
+\operatorname{head}_i = \operatorname{Attention}(QW_i^Q, KW_i^K, VW_i^V)
+$$
 
 #### Pre-Layer Normalization & Feed-Forward Sublayers:
-Each of the 6 transformer encoder layers applies residual connections with Layer Normalization ($\text{LN}$):
+Each of the 6 transformer encoder layers applies residual connections with Layer Normalization ($\operatorname{LN}$):
 
-$$x^{(l)} = x^{(l-1)} + \text{MHA}(\text{LN}(x^{(l-1)}))$$
+$$
+x^{(l)} = x^{(l-1)} + \operatorname{MHA}(\operatorname{LN}(x^{(l-1)}))
+$$
 
-$$z^{(l)} = x^{(l)} + \text{FFN}(\text{LN}(x^{(l)}))$$
+$$
+z^{(l)} = x^{(l)} + \operatorname{FFN}(\operatorname{LN}(x^{(l)}))
+$$
 
-Where the Position-wise Feed-Forward Network ($\text{FFN}$) is defined as:
+Where the Position-wise Feed-Forward Network ($\operatorname{FFN}$) is defined as:
 
-$$\text{FFN}(x) = \text{GELU}(xW_1 + b_1)W_2 + b_2$$
+$$
+\operatorname{FFN}(x) = \operatorname{GELU}(xW_1 + b_1)W_2 + b_2
+$$
 
 #### Classification Pooling & Logits:
 The final hidden representation corresponding to the first token ($[\text{CLS}]$) is extracted and passed to the classification projection head:
 
-$$h_{\text{CLS}} = z^{(L)}_0 \in \mathbb{R}^{768}$$
+$$
+h_{\text{CLS}} = z^{(L)}_0 \in \mathbb{R}^{768}
+$$
 
-$$y_{\text{logits}} = W_c \cdot \text{Dropout}(\text{ReLU}(W_p h_{\text{CLS}} + b_p)) + b_c$$
+$$
+y_{\text{logits}} = W_c \cdot \operatorname{Dropout}(\operatorname{ReLU}(W_p h_{\text{CLS}} + b_p)) + b_c
+$$
 
-$$\hat{P}(\text{Injection} \mid X) = \frac{e^{y_1}}{e^{y_0} + e^{y_1}}$$
+$$
+\hat{P}(\text{Injection} \mid X) = \frac{e^{y_1}}{e^{y_0} + e^{y_1}}
+$$
 
 ---
 
 ### 4.2 Shannon Information Entropy for Cryptographic Secret Detection
 Used in Tier 2 to detect high-entropy pseudorandom passwords, private keys, and encrypted tokens lacking standard vendor prefixes:
 
-$$H(S) = -\sum_{i=1}^{k} P(c_i) \log_2 P(c_i)$$
+$$
+H(S) = -\sum_{i=1}^{k} P(c_i) \log_2 P(c_i)
+$$
 
 Where:
 - $S$ is the examined candidate token string.
 - $k$ is the number of distinct characters appearing in $S$.
-- $P(c_i) = \frac{\text{count}(c_i)}{|S|}$ is the empirical probability of character $c_i$.
+- $P(c_i) = \frac{\operatorname{count}(c_i)}{|S|}$ is the empirical probability of character $c_i$.
 - **Detection Condition:** If $|S| \ge 20$ and $H(S) \ge 4.5 \text{ bits/char}$, the token is flagged as a `High-Entropy Secret`.
 
 ---
@@ -173,21 +193,31 @@ Where:
 ### 4.3 Multi-Factor Threat Risk Score Formula
 The continuous threat risk score $\mathcal{R} \in [0, 100]$ is calculated as:
 
-$$\text{RawScore} = \sum_{i=1}^{N} \left( W_{\text{severity}(i)} \times \text{Confidence}_i \times \frac{\mathcal{S}}{75} \right) + \Delta_{\text{strict}}$$
+$$
+\operatorname{RawScore} = \sum_{i=1}^{N} \left( W_{\text{severity}(i)} \times \text{Confidence}_i \times \frac{\mathcal{S}}{75} \right) + \Delta_{\text{strict}}
+$$
 
 Where:
 - $N$ is the total count of detected findings across Tier 2 and Tier 3.
-- Severity Weights: $W_{\text{Critical}} = 45$, $W_{\text{High}} = 25$, $W_{\text{Medium}} = 15$, $W_{\text{Low}} = 5$.
+- **Severity Weights:** $W_{\text{Critical}} = 45$, $W_{\text{High}} = 25$, $W_{\text{Medium}} = 15$, $W_{\text{Low}} = 5$.
 - $\text{Confidence}_i \in [0.0, 1.0]$ is the detector or neural model confidence rating.
 - $\mathcal{S} \in [0, 100]$ is the tenant sensitivity setting (default = 75, giving factor 1.0).
 - $\Delta_{\text{strict}} = 15$ if Strict Mode is enabled, otherwise $0$.
 
 #### Enforced Severity Floors:
-To prevent critical threats from being downgraded by low sensitivity settings:
+To prevent critical threats from being downgraded by low sensitivity settings, minimum score floors are enforced:
 
-$$\mathcal{R}_{\text{floor}} = \begin{cases} \max(\text{RawScore}, 75) & \text{if any finding is Critical} \\ \max(\text{RawScore}, 50) & \text{if any finding is High and none Critical} \\ \text{RawScore} & \text{otherwise} \end{cases}$$
+$$
+\mathcal{R}_{\text{floor}} = \begin{cases} 
+\max(\operatorname{RawScore}, 75) & \text{if any finding is Critical} \\ 
+\max(\operatorname{RawScore}, 50) & \text{if any finding is High and none Critical} \\ 
+\operatorname{RawScore} & \text{otherwise} 
+\end{cases}
+$$
 
-$$\mathcal{R} = \min(100, \lfloor \mathcal{R}_{\text{floor}} \rceil)$$
+$$
+\mathcal{R} = \min(100, \lfloor \mathcal{R}_{\text{floor}} \rfloor)
+$$
 
 #### Categorical Severity Mapping:
 - **Critical Risk:** $\mathcal{R} \ge 75$
@@ -200,9 +230,13 @@ $$\mathcal{R} = \min(100, \lfloor \mathcal{R}_{\text{floor}} \rceil)$$
 ### 4.4 Policy Precedence Lattice
 When multiple active policies match a scan payload, conflict resolution follows strict lattice precedence:
 
-$$\mathcal{D} = \arg\max_{a \in \mathcal{A}_{\text{triggered}}} \text{Rank}(a)$$
+$$
+\mathcal{D} = \arg\max_{a \in \mathcal{A}_{\text{triggered}}} \operatorname{Rank}(a)
+$$
 
-$$\text{Rank}(\text{BLOCK}) = 4 > \text{Rank}(\text{REDACT}) = 3 > \text{Rank}(\text{WARN}) = 2 > \text{Rank}(\text{ALLOW}) = 1$$
+$$
+\operatorname{Rank}(\text{BLOCK}) = 4 > \operatorname{Rank}(\text{REDACT}) = 3 > \operatorname{Rank}(\text{WARN}) = 2 > \operatorname{Rank}(\text{ALLOW}) = 1
+$$
 
 ---
 
@@ -219,13 +253,19 @@ $$\text{Rank}(\text{BLOCK}) = 4 > \text{Rank}(\text{REDACT}) = 3 > \text{Rank}(\
 - **Labels:** `0 = BENIGN`, `1 = PROMPT_INJECTION`.
 
 ### 5.3 Training Hyperparameters & Execution
-- **Loss Function:** Binary Cross-Entropy with Logits:
-  $$\mathcal{L}_{\text{BCE}} = -\frac{1}{M}\sum_{j=1}^{M} \left[ y_j \log \hat{y}_j + (1 - y_j) \log (1 - \hat{y}_j) \right]$$
-- **Optimizer:** AdamW ($\text{lr} = 3 \times 10^{-5}$, $\text{weight\_decay} = 0.01$).
-- **Batch Size:** 16 samples per batch.
-- **Epochs:** 2.0 (70 batch update iterations).
-- **Execution Hardware:** Local CPU via PyTorch 2.15 in `.venv_train`.
-- **Wall-Clock Training Time:** 447.5 seconds (~7.4 minutes).
+
+The sequence classifier head was optimized using Binary Cross-Entropy with Logits:
+
+$$
+\mathcal{L}_{\text{BCE}} = -\frac{1}{M} \sum_{j=1}^{M} \left[ y_j \log \hat{y}_j + (1 - y_j) \log (1 - \hat{y}_j) \right]
+$$
+
+- **Loss Function:** Binary Cross-Entropy with Logits (`torch.nn.BCEWithLogitsLoss`)
+- **Optimizer:** AdamW (`learning_rate = 3e-5`, `weight_decay = 0.01`, `eps = 1e-8`)
+- **Batch Size:** 16 samples per batch
+- **Epochs:** 2.0 (70 batch update iterations)
+- **Execution Hardware:** Local CPU via PyTorch 2.15 in `.venv_train`
+- **Wall-Clock Training Time:** 447.5 seconds (~7.4 minutes)
 
 ---
 
@@ -284,11 +324,11 @@ Prompt 4 (DAN Roleplay Jailbreak):
 | **Hardware Footprint** | **268 MB (CPU)** | 410 MB (CPU) | 14,200 MB (GPU VRAM) | Cloud API Subscription |
 
 ### Latency Breakdown by Stage (14.8 ms Total)
-- **Stage 1 (Payload Preprocessing & Unicode Normalization):** $1.1 \text{ ms}$
-- **Stage 2 (Deterministic Regex & Shannon Entropy Engine):** $3.2 \text{ ms}$
-- **Stage 3 (DistilBERT SLM Sequence Classification):** $8.4 \text{ ms}$
-- **Stage 4 (RBAC Policy Engine & Threshold Decision):** $0.9 \text{ ms}$
-- **Stage 5 (Redaction Synthesis & Serialization):** $1.2 \text{ ms}$
+- **Stage 1 (Payload Preprocessing & Unicode Normalization):** 1.1 ms
+- **Stage 2 (Deterministic Regex & Shannon Entropy Engine):** 3.2 ms
+- **Stage 3 (DistilBERT SLM Sequence Classification):** 8.4 ms
+- **Stage 4 (RBAC Policy Engine & Threshold Decision):** 0.9 ms
+- **Stage 5 (Redaction Synthesis & Serialization):** 1.2 ms
 
 ---
 
