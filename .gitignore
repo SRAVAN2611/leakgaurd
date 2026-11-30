@@ -22,6 +22,10 @@ __pycache__/
 *.db
 *.sqlite
 *.sqlite3
+.venv_train/
+leakguard_slm_checkpoint/
+leakguard_slm_model/
+*.safetensors
 
 # Editor directories and files
 .vscode/*
