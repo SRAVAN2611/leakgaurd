@@ -10,8 +10,13 @@ function getStore(): Policy[] {
 
 export async function getPolicies(): Promise<Policy[]>{
   if(isMockMode()) return getStore() as Policy[]
-  const { data } = await api.get('/policies')
-  return data
+  try {
+    const { data } = await api.get('/policies')
+    return data
+  } catch (err) {
+    console.warn('Backend unavailable on port 8000, using local fallback:', err)
+    return getStore() as Policy[]
+  }
 }
 export async function createPolicy(p: Partial<Policy>): Promise<Policy>{
   if(isMockMode()){

@@ -473,8 +473,8 @@ export default function Analytics(){
                 </ResponsiveContainer>
               </div>
               <div className="flex items-center justify-center gap-6 mt-3 text-xs text-slate-500">
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block"/> Training Loss (0.69 $\rightarrow$ 0.05)</span>
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-emerald-500 inline-block"/> Validation Loss (0.58 $\rightarrow$ 0.12)</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block"/> Training Loss (0.69 → 0.05)</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-emerald-500 inline-block"/> Validation Loss (0.58 → 0.12)</span>
               </div>
             </div>
 

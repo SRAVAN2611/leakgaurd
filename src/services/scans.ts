@@ -93,8 +93,13 @@ export async function getScans(params?: Record<string, unknown>): Promise<Scan[]
     }
     return list.sort((a,b)=> +new Date(b.timestamp)- +new Date(a.timestamp))
   }
-  const { data } = await api.get('/scans', { params })
-  return Array.isArray(data) ? data : (data.items || [])
+  try {
+    const { data } = await api.get('/scans', { params })
+    return Array.isArray(data) ? data : (data.items || [])
+  } catch (err) {
+    console.warn('Backend unavailable on port 8000, using local fallback:', err)
+    return getStore()
+  }
 }
 
 export async function getScanById(id: string): Promise<Scan | null> {
