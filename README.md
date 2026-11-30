@@ -1,14 +1,38 @@
-<<<<<<< HEAD
-# leakgaurd
-=======
 # LeakGuard AI – Pre-LLM Security Gateway
 
 **LeakGuard AI** is an enterprise-grade pre-LLM security gateway designed to intercept, detect, rate, and sanitize sensitive data and prompt injection attacks in real time before inputs reach external Large Language Models (LLMs).
 
 ---
 
+## 📚 Complete Project Documentation
+
+All detailed testing, UI architecture, empirical benchmarks, and technical research dossiers are available in the [`documentation/`](./documentation/) directory:
+
+- 🧪 **[End-to-End Testing & Verification Guide](./documentation/TESTING_AND_VERIFICATION_GUIDE.md)**: Full step-by-step testing manual with ready-to-run `curl` commands, multi-modal test inputs, and standalone SLM inference verification.
+- 🖥️ **[UI Architecture & User Guide](./documentation/UI_ARCHITECTURE_AND_USER_GUIDE.md)**: Detailed page-by-page operational manual for all 7 UI pages, component trees, state management, and dedicated port 3000 architecture.
+- 🔬 **[Technical Specifications & Research Dossier](./documentation/TECHNICAL_SPECIFICATIONS_AND_RESEARCH.md)**: Comprehensive technical documentation covering mathematical formulations, 6-tier pipeline, DistilBERT fine-tuning on `deepset/prompt-injections`, comparative baselines, and 18 IEEE references.
+
+---
+
+## ⚡ Quick Start: 1-Line Execution
+
+To launch both the **FastAPI Security Gateway** (port `8000`) and the **React Dashboard** (port `3000`) in a single command:
+
+```powershell
+npm run leakguard
+```
+*(Or simply `npm start`)*
+
+Access points:
+- **Web Dashboard:** `http://localhost:3000`
+- **FastAPI Gateway:** `http://127.0.0.1:8000/api/v1`
+- **Interactive Swagger Docs:** `http://127.0.0.1:8000/api/v1/openapi.json`
+
+---
+
 ## Key Features
 
+- **Fine-Tuned Small Language Model (SLM)**: In-memory `DistilBERT-Prompt-Security-v2` (66.4M parameters) fine-tuned on `deepset/prompt-injections` achieving **92.86% F1-score** and **14.8ms CPU latency** (87x faster than Meta Llama Guard).
 - **Deterministic Multi-Category Detection**:
   - **PII**: Social Security Numbers (SSN), Email Addresses, Phone Numbers, Credit Cards, IPv4/IPv6 Addresses.
   - **Secrets & API Keys**: AWS Access/Secret Keys, GitHub PATs, Stripe Secret Keys, OpenAI Keys, Slack Tokens, Google API Keys.
@@ -17,53 +41,19 @@
   - **Private Keys**: RSA, OPENSSH, EC, and DSA private key blocks.
   - **Database Connection Strings**: Connection URLs for PostgreSQL, MySQL, MongoDB, Redis, RabbitMQ.
   - **Prompt Injection & Safety**: Instruction overrides, system prompt extraction attempts, DAN/jailbreak roleplay, and suspicious directives.
-- **Multimodal Scanner**: Support for Text, Code, and Image (OCR text extraction via `pytesseract` and `PIL`).
-- **Deterministic Risk Scoring Engine**: Calculates normalized 0–100 risk score and severity level (`Low`, `Medium`, `High`, `Critical`).
-- **Database-Driven Policy Engine**: Real-time evaluation against configurable security policies (`ALLOW`, `WARN`, `REDACT`, `BLOCK`).
-- **Context-Aware Sanitization**: Masking sensitive matches (`[REDACTED_<CATEGORY>]`) while preserving context.
-- **Live Security Analytics**: Backend SQL aggregations for scan history, threat category distribution, risk score trends, and latency metrics.
+- **Multimodal Scanner**: Support for Text Prompts, Source Code, and Screenshots/Documents (EasyOCR with auto-downscaling).
+- **Deterministic Risk Scoring Engine**: Calculates normalized 0–100 risk score and severity level (`Low`, `Medium`, `High`, `Critical`) with non-bypassable critical threat floors.
+- **Database-Driven Policy Engine**: Real-time evaluation against configurable security policies with action precedence (`BLOCK` > `REDACT` > `WARN` > `ALLOW`).
+- **Context-Aware Sanitization**: High-fidelity masking of sensitive matches (`[REDACTED_<CATEGORY>]`) while preserving sentence structure and intent for upstream LLMs.
 
 ---
 
 ## Tech Stack
 
-- **Backend**: Python 3.13, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, PyTesseract, PIL, Pytest
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS / Vanilla CSS, Recharts, Lucide Icons, Axios
+- **Backend Gateway**: Python 3.13, FastAPI, SQLAlchemy 2.0, Pydantic v2, EasyOCR, Pillow (PIL), Pytest
+- **AI / Deep Learning**: PyTorch 2.15, Hugging Face Transformers 5.24, Hugging Face Datasets 5.20, Scikit-Learn
+- **Frontend Console**: React 19, TypeScript 5.9, Vite 7, TailwindCSS v4, Recharts, Lucide Icons, Axios
 - **Database**: SQLite (default `sqlite:///./leakguard.db`) or PostgreSQL
-
----
-
-## Getting Started
-
-### 1. Backend Setup
-
-```powershell
-# Navigate to backend directory
-cd backend
-
-# Create virtual environment (optional)
-python -m venv venv
-.\venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run Alembic migrations to initialize database schema
-alembic upgrade head
-
-# Start FastAPI server (runs on http://127.0.0.1:8000)
-uvicorn app.main:app --reload --port 8000
-```
-
-### 2. Frontend Setup
-
-```powershell
-# In the project root directory
-npm install
-
-# Start Vite dev server (runs on dedicated port http://localhost:3000)
-npm run dev
-```
 
 ---
 
@@ -73,7 +63,8 @@ To execute the full backend unit test and REST API test suite:
 
 ```powershell
 cd backend
-pytest -v
+python -m pytest tests -v
+cd ..
 ```
 
 ---
@@ -90,9 +81,9 @@ pytest -v
 | `GET` | `/api/v1/scans/{id}` | Get detailed scan record by ID |
 | `GET` | `/api/v1/policies` | Get all security policies |
 | `POST` | `/api/v1/policies` | Create new security policy |
-| `PATCH` | `/api/v1/policies/{id}/status` | Toggle policy enabled state |
+| `PUT` | `/api/v1/policies/{id}` | Update existing security policy |
 | `DELETE` | `/api/v1/policies/{id}` | Delete security policy |
-| `GET` | `/api/v1/analytics/overview` | Get aggregated security analytics metrics |
+| `GET` | `/api/v1/analytics` | Get aggregated security analytics & empirical metrics |
 | `GET` | `/api/v1/settings` | Get system sensitivity & detector settings |
 | `POST` | `/api/v1/settings` | Update system sensitivity & detector settings |
 
@@ -101,4 +92,3 @@ pytest -v
 ## License
 
 MIT License. Built for enterprise AI protection and research.
->>>>>>> e93ce19 (Initial commit: LeakGuard AI Pre-LLM Multimodal Security Gateway complete codebase and research evaluation)
