@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "prestart": "node scripts/free-ports.mjs",
     "start": "concurrently \"python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir backend\" \"vite --port 3000 --open\"",
+    "preleakguard": "node scripts/free-ports.mjs",
     "leakguard": "concurrently \"python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir backend\" \"vite --port 3000 --open\"",
     "dev": "vite --port 3000",
     "build": "tsc -b && vite build",
