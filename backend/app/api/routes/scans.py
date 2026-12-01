@@ -19,6 +19,7 @@ def format_scan_response(scan: ScanModel, db: Session) -> dict:
             category=f.category,
             severity=f.severity,
             confidence=f.confidence,
+            confidence_detail=f.confidence_detail,
             detector=f.detector,
             masked_evidence=f.masked_evidence,
             explanation=f.explanation,
@@ -44,7 +45,9 @@ def format_scan_response(scan: ScanModel, db: Session) -> dict:
         "extractedText": scan.extracted_text,
         "imageUrl": scan.image_url,
         "decisionReason": scan.decision_reason,
-        "matchedPolicies": scan.matched_policies or []
+        "matchedPolicies": scan.matched_policies or [],
+        "riskCalculation": scan.risk_calculation,
+        "slmAnalysis": scan.slm_analysis,
     }
 
 @router.post("/scans/text", response_model=ScanResponse)

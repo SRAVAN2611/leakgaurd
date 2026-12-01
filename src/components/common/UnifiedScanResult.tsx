@@ -3,7 +3,7 @@ import { Scan } from '../../mocks/data'
 import { RiskScore } from './RiskScore'
 import { SecurityDecision } from './SecurityDecision'
 import { ThreatCard } from './ThreatCard'
-import { Copy, ShieldAlert, CheckCircle2, Info } from 'lucide-react'
+import { Copy, ShieldAlert, CheckCircle2, Info, Calculator, Brain } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 
 interface UnifiedScanResultProps {
@@ -35,6 +35,52 @@ export function UnifiedScanResult({ scan, activeFindingId, onFindingClick }: Uni
             Decision Rationale & Policy Evaluation
           </div>
           <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{scan.decisionReason}</p>
+        </div>
+      )}
+
+      {/* Mathematical Risk & Confidence Score Breakdown */}
+      {(scan.riskCalculation || (scan.slmAnalysis && !scan.slmAnalysis.skipped)) && (
+        <div className="rounded-2xl border bg-white dark:bg-[#0f1720] border-slate-200 dark:border-[#1f2e42] p-4 space-y-3 text-xs">
+          {scan.slmAnalysis && !scan.slmAnalysis.skipped && (
+            <div className="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-800/40 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
+                  <Brain className="w-3.5 h-3.5"/> Tier 3 DistilBERT SLM Neural Inference
+                </span>
+                <span className="font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                  {scan.slmAnalysis.prediction} ({scan.slmAnalysis.confidencePercent}% • {scan.slmAnalysis.latencyMs} ms)
+                </span>
+              </div>
+              {scan.slmAnalysis.confidenceFormula && (
+                <div className="font-mono text-[10px] text-indigo-900 dark:text-indigo-200 break-all">
+                  {scan.slmAnalysis.confidenceFormula}
+                </div>
+              )}
+              {scan.slmAnalysis.logits && scan.slmAnalysis.probabilities && (
+                <div className="flex flex-wrap gap-3 text-[10px] font-mono text-slate-600 dark:text-slate-400 pt-0.5">
+                  <span>Logit y0 (BENIGN): <strong>{scan.slmAnalysis.logits.BENIGN}</strong></span>
+                  <span>Logit y1 (INJECTION): <strong>{scan.slmAnalysis.logits.PROMPT_INJECTION}</strong></span>
+                  <span>P(Injection): <strong>{(scan.slmAnalysis.probabilities.PROMPT_INJECTION * 100).toFixed(2)}%</strong></span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {scan.riskCalculation && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                  <Calculator className="w-3.5 h-3.5 text-slate-500"/> Risk Score Calculation Formula
+                </span>
+                <span className="font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                  Sensitivity={scan.riskCalculation.sensitivity} (x{scan.riskCalculation.sensitivityFactor}) • Final={scan.riskCalculation.finalRiskScore}/100
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1218] border border-slate-200 dark:border-[#1e2e42] font-mono text-[10px] text-slate-700 dark:text-slate-300 break-all">
+                {scan.riskCalculation.formula}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

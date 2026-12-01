@@ -1,9 +1,60 @@
 // Isolated seed data - controlled by VITE_USE_MOCK_DATA. All runtime scans go through src/lib/engine + persistence.
+export type ConfidenceDetail = {
+  method: string
+  formula: string
+  entropyBitsPerChar?: number
+  logits?: Record<string, number>
+  probabilities?: Record<string, number>
+  thresholdUsed?: number
+  latencyMs?: number
+  components?: Record<string, number | string>
+  finalConfidence?: number
+}
+
+export type RiskCalculation = {
+  formula: string
+  sensitivity: number
+  sensitivityFactor: number
+  strictMode: boolean
+  strictBias: number
+  rawScore: number
+  floorApplied?: string | null
+  finalRiskScore: number
+  severity: string
+  terms: Array<{
+    detector: string
+    category: string
+    severity: string
+    weight: number
+    confidence: number
+    contribution: number
+  }>
+}
+
+export type SLMAnalysis = {
+  prediction?: string
+  isThreat?: boolean
+  confidence?: number
+  confidencePercent?: number
+  latencyMs?: number
+  logits?: Record<string, number>
+  probabilities?: Record<string, number>
+  thresholdUsed?: number
+  category?: string
+  action?: string
+  modelArchitecture?: string
+  inferenceMode?: string
+  confidenceFormula?: string
+  skipped?: boolean
+  reason?: string
+}
+
 export type Finding = {
   id: string
   category: string
   severity: 'Low'|'Medium'|'High'|'Critical'
   confidence: number
+  confidenceDetail?: ConfidenceDetail
   detector: string
   maskedEvidence: string
   explanation: string
@@ -30,6 +81,8 @@ export type Scan = {
   decisionReason?: string
   matchedPolicies?: string[]
   language?: string
+  riskCalculation?: RiskCalculation
+  slmAnalysis?: SLMAnalysis
 }
 
 // seed scans used on first load; afterwards localStorage persists

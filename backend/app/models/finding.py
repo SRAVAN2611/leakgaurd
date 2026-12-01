@@ -1,6 +1,7 @@
-from sqlalchemy import Column, String, Float, Integer, ForeignKey
+from sqlalchemy import Column, String, Float, Integer, ForeignKey, JSON
 from app.core.database import Base
 import uuid
+
 
 class FindingModel(Base):
     __tablename__ = "findings"
@@ -10,6 +11,7 @@ class FindingModel(Base):
     category = Column(String, nullable=False)
     severity = Column(String, nullable=False)
     confidence = Column(Float, default=1.0)
+    confidence_detail = Column(JSON, nullable=True)
     detector = Column(String, nullable=False)
     masked_evidence = Column(String, nullable=False)
     explanation = Column(String, nullable=False)

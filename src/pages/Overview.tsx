@@ -107,9 +107,9 @@ export default function Overview(){
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold">Experimental Evaluation & Benchmarks (7 Dimensions)</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold uppercase">95.38% F1 Score</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold uppercase">93.62% F1 Score</span>
             </div>
-            <p className="text-xs text-slate-300 mt-0.5">Evaluated on Precision (97.1%), Recall (93.8%), FPR (2.9%), Redaction (99.4%), Policy (98.9%), Latency (14.8ms).</p>
+            <p className="text-xs text-slate-300 mt-0.5">Measured on 133 samples (deepset/prompt-injections + Multi-Modal): Precision (98.5%), Recall (89.2%), FPR (1.7%), Redaction (100%), Policy (89.5%), Latency (30.2ms).</p>
           </div>
         </div>
         <Link to="/analytics" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold hover:bg-slate-100 transition shrink-0">

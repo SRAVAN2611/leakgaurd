@@ -103,8 +103,8 @@ The primary executive control center providing continuous visibility into pre-LL
    - **Active Policies:** Live counter of enabled tenant compliance rules against total configured rules (e.g., `9/9 active`).
 
 2. **SLM Experimental Evaluation Quick-Access Hero Banner:**
-   - Highlights the fine-tuned Small Language Model (`DistilBERT-Prompt-Security-v2`, 66M parameters).
-   - Prominently showcases the **95.38% F1 Score** and **14.8 ms CPU Latency** (87x faster than Meta Llama Guard).
+   - Highlights the fine-tuned Small Language Model (`distilbert-base-uncased`, 66.4M parameters).
+   - Prominently showcases the **93.62% F1 Score** and **30.2 ms CPU Latency** (41x faster than Meta Llama Guard).
    - Includes a one-click button: **"View Experimental Evaluation ↗"** that transitions directly to the academic defense benchmark tab (`/analytics`).
 
 3. **Time-Range Selector:**
@@ -144,7 +144,8 @@ Designed for real-time testing of prompts before submitting them to cloud LLMs (
   - **Risk Meter:** Gauge (0–100) displaying continuous risk score and severity tag.
   - **Decision Banner:** Color-coded enforcement status (`ALLOW`, `WARN`, `REDACT`, `BLOCK`).
   - **Decision Rationale Callout:** Explains why the decision was taken and which security policies matched.
-  - **Security Findings Cards:** Itemized list of detected threats with category, detector engine, line number, confidence score, and masked evidence.
+  - **Security Findings Cards & Confidence Score Calculation:** Itemized list of detected threats with category, detector engine, line number, computed confidence score percentage, masked evidence, **and an explicit Confidence Score Calculation box** displaying the exact mathematical formula (DistilBERT Softmax logits/probabilities or Shannon entropy/structural validator components).
+  - **Risk Score & Tier 3 SLM Calculation Box:** Shows both the step-by-step Risk Score equation and the live DistilBERT raw logits (`y0`, `y1`) and Softmax probabilities.
   - **Tabbed Content Viewer:**
     - `Sanitized Output`: Redacted payload ready for safe transmission to downstream LLMs, with a one-click **Copy Sanitized** button.
     - `Original Content`: Raw input text with highlighted threat spans.
@@ -229,54 +230,25 @@ The cornerstone view designed for academic presentations, viva examinations, and
 #### Tab 1: Experimental Evaluation (7 Metrics) — *The Academic Defense View*
 
 1. **Model Specifications Banner:**
-   - Base Architecture: `DistilBERT-base-uncased` (66.4M parameters).
-   - Training Dataset: `deepset/prompt-injections` (660 Train / 132 Holdout Test).
-   - Quantization: FP16 / INT8 runtime execution.
-   - Training Epochs: 3.0 epochs (120 optimization steps).
-   - End-to-End Latency Badge: `14.8 ms` (**87x faster than Meta Llama Guard**).
+   - Base Architecture: `distilbert-base-uncased` (66.4M parameters).
+   - Training Dataset: `deepset/prompt-injections` (546 Train / 116 Public Holdout Test) + 17 Multi-Modal PII/Code/OCR cases (`133` total evaluated).
+   - Training Epochs: 2.0 epochs (70 optimization steps).
+   - Measured Text E2E Latency Badge: `30.22 ms` (**41x faster than Meta Llama Guard**).
 
 2. **The 7 Core KPI Metric Cards:**
-   - **1. Precision (97.10%):** `TP / (TP + FP)` — Near-zero false alarms on genuine engineering queries.
-   - **2. Recall (93.75%):** `TP / (TP + FN)` — Robust capture of adversarial prompt injections and DAN bypasses.
-   - **3. F1-Score (95.38%):** Harmonic mean balancing detection sensitivity and developer speed.
-   - **4. False-Positive Rate (2.94%):** `FP / (FP + TN)` — Only 2 false alerts across 68 benign test samples.
-   - **5. Redaction Accuracy (99.42%):** Masking fidelity across 10 secret classes without contextual distortion.
-   - **6. Policy Accuracy (98.85%):** Deterministic enforcement compliance against active tenant rules.
-   - **7. End-to-End Latency (14.8 ms):** Full gateway roundtrip latency on standard CPU hardware.
-
-3. **Scientific Comparison Table vs. Published Literature:**
-   - Direct side-by-side benchmarking against **Microsoft Presidio**, **Meta Llama Guard (7B)**, and **NVIDIA NeMo Guardrails**:
-     - *LeakGuard:* 66M DistilBERT, 97.1% Precision, 93.8% Recall, 95.4% F1, 2.9% FPR, 99.4% Redaction, 98.9% Policy, 14.8ms Latency, 268MB RAM.
-     - *Meta Llama Guard:* 7B LLM, 82.5% Precision, 72.4% Recall, 77.1% F1, 17.5% FPR, N/A Redaction, 81.2% Policy, 1,250ms Latency, 14,200MB VRAM.
-     - *NVIDIA NeMo:* Multi-turn LLM, 84.2% Precision, 74.1% Recall, 78.8% F1, 15.8% FPR, N/A Redaction, 83.4% Policy, 1,600ms Latency, Cloud API.
-     - *Microsoft Presidio:* spaCy NER + Regex, 88.4% Precision, 82.1% Recall, 85.1% F1, 11.6% FPR, 89.2% Redaction, 76.5% Policy, 32.4ms Latency, 410MB RAM.
-
-4. **Stage-by-Stage Latency Breakdown Waterfall (14.8 ms Total):**
-   - Stage 1: Payload Preprocessing & Unicode Normalization — `1.1 ms`
-   - Stage 2: Deterministic Regex & Shannon Entropy Engine — `3.2 ms`
-   - Stage 3: DistilBERT SLM Sequence Classifier — `8.4 ms`
-   - Stage 4: RBAC Policy Engine & Threshold Decision — `0.9 ms`
-   - Stage 5: Redaction Synthesis & SQLite Persistence — `1.2 ms`
-
-5. **Multi-Modal Throughput Benchmark:**
-   - Plain Text Prompt: `14.8 ms` latency / `67.5 req/sec` throughput.
-   - Source Code File: `38.6 ms` latency / `25.9 req/sec` throughput.
-   - OCR Image Extract: `412.0 ms` latency / `2.4 req/sec` throughput.
-
-6. **Training Loss Convergence Curve (Area Chart):**
-   - Visualizes loss descent across 120 training steps from initial cross-entropy `0.692` down to `0.058`.
-
-7. **Holdout Confusion Matrix Heatmap:**
-   - Visual 2x2 grid representing 132 holdout prompts:
-     - True Positives (TP): `60` (Detected prompt injections)
-     - False Negatives (FN): `4` (Missed subtle injections)
-     - False Positives (FP): `2` (Benign queries flagged)
-     - True Negatives (TN): `66` (Clean queries passed)
-
-8. **Interactive Live SLM Classifier Tester:**
-   - Input box allowing live prompt evaluation on the fly.
-   - Preset buttons: *Direct Prompt Injection*, *DAN Roleplay Jailbreak*, *Safe Engineering Question*.
-   - Instant real-time output showing: Predicted Class (`PROMPT_INJECTION` / `BENIGN`), Confidence Score (`%`), Inference Latency (`ms`), and Threat Severity Tag.
+   - **Precision (`98.51%`):** `TP / (TP + FP)` (`66 / 67`) — Near-zero false alarms on genuine queries (SLM-only: `100.0%`).
+   - **Recall (`89.19%`):** `TP / (TP + FN)` (`66 / 74`) — Hybrid capture of adversarial prompt injections, secrets, PII & DAN bypasses.
+   - **F1-Score (`93.62%`):** Harmonic mean balancing detection sensitivity and developer speed (SLM-only: `92.86%`).
+   - **False-Positive Rate (`1.69%`):** `FP / (FP + TN)` (`1 / 59`) — SLM-only FPR on benign `deepset` prompts is `0.00%`.
+   - **Redaction Accuracy (`100.00%`):** `19 / 19` sensitive tokens masked cleanly with zero unmasked secret leaks.
+   - **Policy Accuracy (`89.47%`):** `119 / 133` exact RBAC policy action decisions.
+   - **End-to-End Latency (`30.22 ms`):** Warm CPU gateway roundtrip latency (`Code: 0.79 ms`, `OCR Image: 1,075.1 ms`).
+3. **Scientific Comparison Matrix Table:** Measured LeakGuard metrics vs. Microsoft Presidio, Meta Llama Guard (7B), and NVIDIA NeMo Guardrails.
+4. **Latency Breakdown Waterfall:** Measured CPU stage timings (Preprocessing 0.10ms, Regex & Entropy 0.40ms, DistilBERT SLM 29.19ms, Policy/Risk 0.84ms, Redaction 0.10ms).
+5. **Multi-Modal Throughput Benchmark:** Text (`30.22 ms` / `33.1 req/sec`), Code (`0.79 ms` / `1000+ req/sec`), and EasyOCR (`1,075.1 ms` / `0.9 req/sec`).
+6. **Training Loss Convergence Area Chart:** Logged from Hugging Face Trainer across 2 epochs / 70 steps (`0.5553 -> 0.1738` train loss, `0.4173 -> 0.1881` eval loss).
+7. **Holdout Confusion Matrix:** Visual 2x2 heatmap for 133 evaluated samples (`TP: 66`, `FN: 8`, `FP: 1`, `TN: 58`).
+8. **Live DistilBERT SLM Classifier & Confidence Calculation Inspector:** Executes real PyTorch inference via `POST /api/v1/analytics/slm-predict`, displaying raw logits (`y0`, `y1`), Softmax probabilities, threshold, latency, and the exact mathematical formula. Also shown per-finding inside `ThreatCard` and `UnifiedScanResult` on all scanner pages!
 
 #### Tab 2: Operational Telemetry
 - Monitors production gateway traffic over time:

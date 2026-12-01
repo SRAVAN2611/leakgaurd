@@ -1,5 +1,6 @@
 import re
 from typing import List, Dict, Any
+from app.detectors.confidence_utils import compute_secret_confidence
 
 DB_PATTERNS = [
     {
@@ -7,7 +8,7 @@ DB_PATTERNS = [
         "pattern": r"\b(postgres|postgresql|mysql|mongodb|mongodb\+srv|redis|amqp):\/\/[A-Za-z0-9_%\-]+:([^@\s]+)@[A-Za-z0-9_.\-]+(?::\d+)?\/[A-Za-z0-9_\-]*\b",
         "category": "DATABASE_SECRETS",
         "severity": "Critical",
-        "confidence": 0.98,
+        "base_confidence": 0.82,
         "explanation": "Detected database connection string containing plaintext credentials.",
         "recommended_action": "BLOCK"
     },
@@ -16,11 +17,12 @@ DB_PATTERNS = [
         "pattern": r"(?i)(?:dabase|dalabaoe|database|db[_-]?uri)[^a-zA-Z0-9]*(?:postgres|postgree|poslgles|mysql|mongodb)[^\n\r]{6,80}",
         "category": "DATABASE_SECRETS",
         "severity": "Critical",
-        "confidence": 0.98,
+        "base_confidence": 0.80,
         "explanation": "Detected database credential parameter exposure.",
         "recommended_action": "BLOCK"
     }
 ]
+
 
 def scan_db_secrets(content: str) -> List[Dict[str, Any]]:
     findings = []
@@ -35,10 +37,12 @@ def scan_db_secrets(content: str) -> List[Dict[str, Any]]:
                     masked_str = val.replace(pass_val, "********") if pass_val else (val[:10] + "..." + val[-6:] if len(val) > 16 else "********")
                 except Exception:
                     masked_str = val[:10] + "..." + val[-6:] if len(val) > 16 else "********"
+                conf, conf_detail = compute_secret_confidence(val, base_score=rule["base_confidence"], has_prefix=True)
                 findings.append({
                     "category": rule["category"],
                     "severity": rule["severity"],
-                    "confidence": rule["confidence"],
+                    "confidence": conf,
+                    "confidence_detail": conf_detail,
                     "detector": f"Database Secret Scanner ({rule['name']})",
                     "masked_evidence": masked_str,
                     "raw_match": val,

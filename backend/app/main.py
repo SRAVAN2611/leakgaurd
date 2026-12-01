@@ -1,14 +1,32 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from app.core.config import settings
 from app.core.database import Base, engine, SessionLocal
 from app.models.policy import PolicyModel
 from app.models.settings import SettingsModel
-from app.services.scan_service import execute_scan
 
 from app.api.routes import health, scans, threats, policies, analytics, settings as settings_route
 
 Base.metadata.create_all(bind=engine)
+
+
+def ensure_sqlite_columns():
+    """Idempotently add new JSON telemetry columns to existing SQLite tables."""
+    migrations = [
+        ("scans", "risk_calculation", "TEXT"),
+        ("scans", "slm_analysis", "TEXT"),
+        ("findings", "confidence_detail", "TEXT"),
+    ]
+    with engine.connect() as conn:
+        for table, column, col_type in migrations:
+            cols = [row[1] for row in conn.execute(text(f"PRAGMA table_info({table})")).fetchall()]
+            if column not in cols:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {col_type}"))
+        conn.commit()
+
+
+ensure_sqlite_columns()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -33,6 +51,7 @@ app.include_router(threats.router, prefix=settings.API_V1_STR, tags=["Threats"])
 app.include_router(policies.router, prefix=settings.API_V1_STR, tags=["Policies"])
 app.include_router(analytics.router, prefix=settings.API_V1_STR, tags=["Analytics"])
 app.include_router(settings_route.router, prefix=settings.API_V1_STR, tags=["Settings"])
+
 
 @app.on_event("startup")
 def seed_initial_data():
@@ -61,11 +80,9 @@ def seed_initial_data():
             if not existing:
                 db.add(pol)
         db.commit()
-
-
-        # No fake scan seeding - scans must come strictly from user interaction.
     finally:
         db.close()
+
 
 if __name__ == "__main__":
     import uvicorn
