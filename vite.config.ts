@@ -25,6 +25,16 @@ export default defineConfig(async ({ mode }) => {
       port: 3000,
       strictPort: true,
       host: '127.0.0.1',
+      watch: {
+        ignored: [
+          '**/.venv_train/**',
+          '**/leakguard_slm_checkpoint/**',
+          '**/leakguard_slm_model/**',
+          '**/backend/**',
+          '**/documentation/**',
+          '**/dist/**',
+        ],
+      },
     },
     preview: {
       port: 3000,

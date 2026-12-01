@@ -30,6 +30,10 @@ function getPidsOnPort(port) {
   return [...pids]
 }
 
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+}
+
 for (const port of PORTS) {
   const pids = getPidsOnPort(port)
   for (const pid of pids) {
@@ -44,4 +48,12 @@ for (const port of PORTS) {
       // Process already exited
     }
   }
+}
+
+// Wait up to 3s for OS to fully release sockets before starting servers
+const deadline = Date.now() + 3000
+while (Date.now() < deadline) {
+  const busy = PORTS.some((p) => getPidsOnPort(p).length > 0)
+  if (!busy) break
+  sleepSync(150)
 }
