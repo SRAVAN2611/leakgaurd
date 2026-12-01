@@ -104,7 +104,7 @@ The primary executive control center providing continuous visibility into pre-LL
 
 2. **SLM Experimental Evaluation Quick-Access Hero Banner:**
    - Highlights the fine-tuned Small Language Model (`distilbert-base-uncased`, 66.4M parameters).
-   - Prominently showcases the **93.62% F1 Score** and **30.2 ms CPU Latency** (41x faster than Meta Llama Guard).
+   - Prominently showcases the **92.75% F1 Score** and **31.6 ms CPU Latency** (40x faster than Meta Llama Guard).
    - Includes a one-click button: **"View Experimental Evaluation ↗"** that transitions directly to the academic defense benchmark tab (`/analytics`).
 
 3. **Time-Range Selector:**
@@ -233,21 +233,21 @@ The cornerstone view designed for academic presentations, viva examinations, and
    - Base Architecture: `distilbert-base-uncased` (66.4M parameters).
    - Training Dataset: `deepset/prompt-injections` (546 Train / 116 Public Holdout Test) + 17 Multi-Modal PII/Code/OCR cases (`133` total evaluated).
    - Training Epochs: 2.0 epochs (70 optimization steps).
-   - Measured Text E2E Latency Badge: `30.22 ms` (**41x faster than Meta Llama Guard**).
+   - Measured Text E2E Latency Badge: `31.59 ms` (**40x faster than Meta Llama Guard**).
 
 2. **The 7 Core KPI Metric Cards:**
-   - **Precision (`98.51%`):** `TP / (TP + FP)` (`66 / 67`) — Near-zero false alarms on genuine queries (SLM-only: `100.0%`).
-   - **Recall (`89.19%`):** `TP / (TP + FN)` (`66 / 74`) — Hybrid capture of adversarial prompt injections, secrets, PII & DAN bypasses.
-   - **F1-Score (`93.62%`):** Harmonic mean balancing detection sensitivity and developer speed (SLM-only: `92.86%`).
-   - **False-Positive Rate (`1.69%`):** `FP / (FP + TN)` (`1 / 59`) — SLM-only FPR on benign `deepset` prompts is `0.00%`.
+   - **Precision (`100.00%`):** `TP / (TP + FP)` (`64 / 64`) — Zero false alarms across all benign queries and PII forms.
+   - **Recall (`86.49%`):** `TP / (TP + FN)` (`64 / 74`) — Hybrid capture of adversarial prompt injections, secrets, PII & DAN bypasses.
+   - **F1-Score (`92.75%`):** Harmonic mean balancing detection sensitivity and developer speed (SLM-only: `90.91%`).
+   - **False-Positive Rate (`0.00%`):** `FP / (FP + TN)` (`0 / 59`) — Zero benign greetings or PII verification requests blocked.
    - **Redaction Accuracy (`100.00%`):** `19 / 19` sensitive tokens masked cleanly with zero unmasked secret leaks.
-   - **Policy Accuracy (`89.47%`):** `119 / 133` exact RBAC policy action decisions.
-   - **End-to-End Latency (`30.22 ms`):** Warm CPU gateway roundtrip latency (`Code: 0.79 ms`, `OCR Image: 1,075.1 ms`).
+   - **Policy Accuracy (`91.73%`):** `122 / 133` exact RBAC policy action decisions.
+   - **End-to-End Latency (`31.59 ms`):** Warm CPU gateway roundtrip latency (`Code: 0.77 ms`, `OCR Image: 1,016.8 ms`).
 3. **Scientific Comparison Matrix Table:** Measured LeakGuard metrics vs. Microsoft Presidio, Meta Llama Guard (7B), and NVIDIA NeMo Guardrails.
-4. **Latency Breakdown Waterfall:** Measured CPU stage timings (Preprocessing 0.10ms, Regex & Entropy 0.40ms, DistilBERT SLM 29.19ms, Policy/Risk 0.84ms, Redaction 0.10ms).
-5. **Multi-Modal Throughput Benchmark:** Text (`30.22 ms` / `33.1 req/sec`), Code (`0.79 ms` / `1000+ req/sec`), and EasyOCR (`1,075.1 ms` / `0.9 req/sec`).
+4. **Latency Breakdown Waterfall:** Measured CPU stage timings (Preprocessing 0.10ms, Regex & Entropy 0.50ms, DistilBERT SLM 30.65ms, Policy/Risk 0.87ms, Redaction 0.10ms).
+5. **Multi-Modal Throughput Benchmark:** Text (`31.59 ms` / `31.7 req/sec`), Code (`0.77 ms` / `1000+ req/sec`), and EasyOCR (`1,016.83 ms` / `1.0 req/sec`).
 6. **Training Loss Convergence Area Chart:** Logged from Hugging Face Trainer across 2 epochs / 70 steps (`0.5553 -> 0.1738` train loss, `0.4173 -> 0.1881` eval loss).
-7. **Holdout Confusion Matrix:** Visual 2x2 heatmap for 133 evaluated samples (`TP: 66`, `FN: 8`, `FP: 1`, `TN: 58`).
+7. **Holdout Confusion Matrix:** Visual 2x2 heatmap for 133 evaluated samples (`TP: 64`, `FN: 10`, `FP: 0`, `TN: 59`).
 8. **Live DistilBERT SLM Classifier & Confidence Calculation Inspector:** Executes real PyTorch inference via `POST /api/v1/analytics/slm-predict`, displaying raw logits (`y0`, `y1`), Softmax probabilities, threshold, latency, and the exact mathematical formula. Also shown per-finding inside `ThreatCard` and `UnifiedScanResult` on all scanner pages!
 
 #### Tab 2: Operational Telemetry

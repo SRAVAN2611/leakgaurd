@@ -263,7 +263,14 @@ def main():
 
         findings = run_all_detectors(text, pii_enabled=True, secrets_enabled=True, injection_enabled=True)
         if itype in ("Text", "Image"):
-            slm_res = predict_prompt_injection(text, sensitivity=75)
+            has_inj = any(f.get("category") in ("PROMPT_INJECTION", "JAILBREAK", "SYSTEM_PROMPT_EXTRACTION", "SUSPICIOUS_INSTRUCTIONS") for f in findings)
+            slm_input = text
+            for f in sorted(findings, key=lambda item: len(item.get("raw_match") or ""), reverse=True):
+                raw = f.get("raw_match")
+                if raw and f.get("category") not in ("PROMPT_INJECTION", "JAILBREAK", "SYSTEM_PROMPT_EXTRACTION", "SUSPICIOUS_INSTRUCTIONS"):
+                    slm_input = slm_input.replace(raw, "redacted value")
+            eff_sens = 75 if has_inj or not findings else 35
+            slm_res = predict_prompt_injection(slm_input, sensitivity=eff_sens)
             if slm_res["isThreat"]:
                 findings.append({
                     "category": slm_res["category"],

@@ -213,7 +213,7 @@ When demonstrating LeakGuard live, follow this exact sequence:
    - Click **Scan History** (`/history`) in the left sidebar → Show that every single scan was logged into the database with timestamp, input type, risk score, and audit verdict!
 4. **Step 4 — Show the Experimental Evaluation & SLM Benchmark (`/analytics`):**
    - Click the **"Experimental Evaluation (7 Metrics)"** tab.
-   - Walk through the 7 KPI cards (measured from `backend/evaluation_summary.json` across 133 samples): Precision (`98.51%`), Recall (`89.19%`), F1 (`93.62%`), FPR (`1.69%`), Redaction (`100.00%`), Policy (`89.47%`), and Latency (`30.2 ms`).
+   - Walk through the 7 KPI cards (measured from `backend/evaluation_summary.json` across 133 samples): Precision (`100.00%`), Recall (`86.49%`), F1 (`92.75%`), FPR (`0.00%`), Redaction (`100.00%`), Policy (`91.73%`), and Latency (`31.6 ms`).
    - Show the comparative table against Meta Llama Guard (~41x slower) and run the **Live DistilBERT SLM Classifier & Softmax Confidence Inspector** to show real logits (`y0`, `y1`) and Confidence Score formulas.
 
 ---

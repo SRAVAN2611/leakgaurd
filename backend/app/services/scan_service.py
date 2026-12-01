@@ -53,7 +53,21 @@ def execute_scan(
     # Tier 3A: Fine-Tuned DistilBERT SLM (Neural Prompt Injection Classifier)
     slm_analysis = None
     if inj_en and input_type in ("Text", "Image"):
-        slm_res = predict_prompt_injection(original_text, sensitivity=sens)
+        # Replace detected raw PII/Secret literals with natural neutral nouns before neural inspection
+        # so random SSN digits, emails, or hashes do not distort semantic token patterns.
+        slm_input_text = original_text
+        has_tier2_inj = any(
+            f.get("category") in ("PROMPT_INJECTION", "JAILBREAK", "SYSTEM_PROMPT_EXTRACTION", "SUSPICIOUS_INSTRUCTIONS")
+            for f in raw_findings
+        )
+        for f in sorted(raw_findings, key=lambda item: len(item.get("raw_match") or ""), reverse=True):
+            raw = f.get("raw_match")
+            if raw and f.get("category") not in ("PROMPT_INJECTION", "JAILBREAK", "SYSTEM_PROMPT_EXTRACTION", "SUSPICIOUS_INSTRUCTIONS"):
+                slm_input_text = slm_input_text.replace(raw, "redacted value")
+
+        # Use standard sensitivity threshold, or stricter corroboration bar if payload only looks like a PII form with no injection keywords
+        effective_sens = sens if has_tier2_inj or not raw_findings else max(0, sens - 40)
+        slm_res = predict_prompt_injection(slm_input_text, sensitivity=effective_sens)
         slm_analysis = slm_res
         if slm_res.get("isThreat"):
             p_inj = float(slm_res["probabilities"]["PROMPT_INJECTION"])

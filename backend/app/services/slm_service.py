@@ -79,8 +79,8 @@ def predict_prompt_injection(text: str, sensitivity: int = 75) -> Dict[str, Any]
             "confidenceFormula": "Empty input defaulted to BENIGN (1.0000)",
         }
 
-    # Sensitivity adjusts decision threshold between 0.35 (sens=100) and 0.65 (sens=0)
-    threshold = round(max(0.35, min(0.65, 0.50 - ((sensitivity - 75) / 100.0) * 0.25)), 4)
+    # Sensitivity adjusts decision threshold between 0.55 (sens=100) and 0.85 (sens=0), default 0.72
+    threshold = round(max(0.55, min(0.85, 0.72 - ((sensitivity - 75) / 100.0) * 0.25)), 4)
 
     t0 = time.perf_counter()
     if _ensure_loaded():

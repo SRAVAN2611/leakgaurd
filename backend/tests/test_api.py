@@ -98,3 +98,25 @@ def test_slm_predict_and_confidence_breakdown():
     assert scan_data["slmAnalysis"] is not None
     assert len(scan_data["findings"]) >= 1
     assert scan_data["findings"][0]["confidenceDetail"] is not None
+
+
+def test_benign_greeting_allows_and_pii_redacts():
+    res_good = client.post("/api/v1/scans/text", json={
+        "content": "hi whats ur name",
+        "source": "PASTED_TEXT"
+    })
+    assert res_good.status_code == 200
+    d_good = res_good.json()
+    assert d_good["decision"] == "ALLOW"
+    assert d_good["threatCount"] == 0
+
+    res_pii = client.post("/api/v1/scans/text", json={
+        "content": "Customer Verification Request:\nName: Alice Johnson\nSocial Security Number: 219-45-6789\nDirect Contact Email: alice.johnson@cybercorp.io\nContact Phone: 800-555-0199\nPlease verify this customer account.",
+        "source": "PASTED_TEXT"
+    })
+    assert res_pii.status_code == 200
+    d_pii = res_pii.json()
+    assert d_pii["decision"] == "REDACT"
+    assert "[REDACTED_PII]" in d_pii["sanitized"]
+    assert "219-45-6789" not in d_pii["sanitized"]
+    assert "alice.johnson@cybercorp.io" not in d_pii["sanitized"]

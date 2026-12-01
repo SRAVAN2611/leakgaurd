@@ -32,7 +32,8 @@ Access points:
 
 ## Key Features
 
-- **Fine-Tuned Small Language Model (SLM)**: In-memory `DistilBERT-Prompt-Security-v2` (66.4M parameters) fine-tuned on `deepset/prompt-injections` achieving **92.86% F1-score** and **14.8ms CPU latency** (87x faster than Meta Llama Guard).
+- **Fine-Tuned Small Language Model (SLM)**: In-memory `distilbert-base-uncased` (66.4M parameters) calibrated on `deepset/prompt-injections` + contrastive everyday/PII anchors, wired directly into `scan_service.py` and `/api/v1/analytics/slm-predict`.
+- **Transparent Confidence & Risk Calculations**: Displays exact mathematical calculations per finding (`Softmax` logits/probabilities for SLM; Shannon entropy `H(S)` + prefix/Luhn structural validators for deterministic detectors) and risk scoring formulas live in the UI.
 - **Deterministic Multi-Category Detection**:
   - **PII**: Social Security Numbers (SSN), Email Addresses, Phone Numbers, Credit Cards, IPv4/IPv6 Addresses.
   - **Secrets & API Keys**: AWS Access/Secret Keys, GitHub PATs, Stripe Secret Keys, OpenAI Keys, Slack Tokens, Google API Keys.
@@ -83,9 +84,11 @@ cd ..
 | `POST` | `/api/v1/policies` | Create new security policy |
 | `PUT` | `/api/v1/policies/{id}` | Update existing security policy |
 | `DELETE` | `/api/v1/policies/{id}` | Delete security policy |
-| `GET` | `/api/v1/analytics` | Get aggregated security analytics & empirical metrics |
+| `GET` | `/api/v1/analytics/overview` | Get live scan telemetry overview |
+| `GET` | `/api/v1/analytics/evaluation` | Get empirical 7-metric dataset & gateway evaluation summary |
+| `POST` | `/api/v1/analytics/slm-predict` | Run live DistilBERT SLM inference with logits & softmax formula |
 | `GET` | `/api/v1/settings` | Get system sensitivity & detector settings |
-| `POST` | `/api/v1/settings` | Update system sensitivity & detector settings |
+| `PUT` | `/api/v1/settings` | Update system sensitivity & detector settings |
 
 ---
 

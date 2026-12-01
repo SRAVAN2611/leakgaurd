@@ -16,33 +16,33 @@
     "architecture": "distilbert-base-uncased (66.4M params)"
   },
   "slmOnlyMetrics": {
-    "tp": 52,
+    "tp": 50,
     "tn": 56,
     "fp": 0,
-    "fn": 8,
-    "accuracy": 93.1,
+    "fn": 10,
+    "accuracy": 91.38,
     "precision": 100.0,
-    "recall": 86.67,
-    "f1": 92.86,
+    "recall": 83.33,
+    "f1": 90.91,
     "fpr": 0.0
   },
   "overallGatewayMetrics": {
-    "tp": 66,
-    "tn": 58,
-    "fp": 1,
-    "fn": 8,
-    "accuracy": 93.23,
-    "precision": 98.51,
-    "recall": 89.19,
-    "f1": 93.62,
-    "fpr": 1.69,
+    "tp": 64,
+    "tn": 59,
+    "fp": 0,
+    "fn": 10,
+    "accuracy": 92.48,
+    "precision": 100.0,
+    "recall": 86.49,
+    "f1": 92.75,
+    "fpr": 0.0,
     "redactionAccuracy": 100.0,
     "redactionPassed": 19,
     "redactionTotal": 19,
-    "policyAccuracy": 89.47,
-    "policyPassed": 119,
+    "policyAccuracy": 91.73,
+    "policyPassed": 122,
     "policyTotal": 133,
-    "avgLatencyMs": 30.22
+    "avgLatencyMs": 31.59
   },
   "pipelineLatencyStages": [
     {
@@ -52,17 +52,17 @@
     },
     {
       "stage": "2. Regex & Shannon Entropy Engine",
-      "ms": 0.4,
+      "ms": 0.5,
       "desc": "API keys, PII, H(S) entropy & signature rules"
     },
     {
       "stage": "3. DistilBERT SLM Head (Real CPU)",
-      "ms": 29.19,
+      "ms": 30.65,
       "desc": "66.4M Transformer softmax prompt classifier"
     },
     {
       "stage": "4. Risk & Policy Decision Engine",
-      "ms": 0.84,
+      "ms": 0.87,
       "desc": "Severity weighting & RBAC precedence matching"
     },
     {
@@ -74,18 +74,18 @@
   "modalityLatency": [
     {
       "modality": "Plain Text Prompt",
-      "latency": 30.22,
-      "throughput": "33.1 req/sec"
+      "latency": 31.59,
+      "throughput": "31.7 req/sec"
     },
     {
       "modality": "Source Code File",
-      "latency": 0.79,
+      "latency": 0.77,
       "throughput": "1000.0 req/sec"
     },
     {
       "modality": "OCR Image Extract",
-      "latency": 1075.1,
-      "throughput": "0.9 req/sec"
+      "latency": 1016.83,
+      "throughput": "1.0 req/sec"
     }
   ],
   "trainingHistory": [

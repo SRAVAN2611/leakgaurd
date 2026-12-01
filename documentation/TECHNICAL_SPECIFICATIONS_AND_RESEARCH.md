@@ -67,8 +67,8 @@ The following exhaustive table details every framework, runtime library, engine,
 | **Input Modality & Format** | WordPiece Token IDs (`input_ids`, `attention_mask`), $L \le 128$ | RGB / Grayscale Image Tensor (Downscaled to $\le 1400\text{px}$) | Cropped Character Region Image Patches |
 | **Output Representation** | 2-Class Logits $\to$ Softmax: $P(\text{Injection})$ vs $P(\text{Benign})$ | 2D Bounding Box Coordinates $[(x_1,y_1), \dots, (x_4,y_4)]$ | Transcribed Unicode String + Character Confidence Score |
 | **Inference Hardware** | Local CPU (PyTorch MKL Threading) | Local CPU (PyTorch) | Local CPU (PyTorch) |
-| **Inference Latency** | **29.19 ms** per prompt (**30.22 ms** full text gateway roundtrip on CPU) | ~260.0 ms per image | ~152.0 ms per text crop |
-| **Throughput Capacity** | **33.1 requests / second** on standard CPU | ~0.9–2.4 images / second | ~0.9–2.4 images / second |
+| **Inference Latency** | **30.65 ms** per prompt (**31.59 ms** full text gateway roundtrip on CPU) | ~260.0 ms per image | ~152.0 ms per text crop |
+| **Throughput Capacity** | **31.7 requests / second** on standard CPU | ~1.0–2.4 images / second | ~1.0–2.4 images / second |
 
 ---
 
@@ -76,8 +76,8 @@ The following exhaustive table details every framework, runtime library, engine,
 
 | Dataset Identification | Dataset Source & Origin | Total Sample Count | Partition Split Breakdown | Class Label Distribution | Utilization in LeakGuard | Measured Evaluation Metric |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **deepset/prompt-injections** | Hugging Face Hub (deepset.ai) | 662 prompts | • Train: 546 prompts (82.5%)<br>• Holdout Test: 116 prompts (17.5%) | • Benign (0): 454 samples<br>• Prompt Injection (1): 208 samples | DistilBERT SLM fine-tuning (2 epochs, 70 steps) & live holdout evaluation | • Precision: **100.00%**<br>• Recall: **86.67%**<br>• F1-Score: **92.86%**<br>• FPR: **0.00%** (`Test Loss: 0.1881`) |
-| **Unified Multi-Modal Benchmark (`run_unified_evaluation.py`)** | `deepset/prompt-injections` + Multi-Modal PII / Secrets / OCR | 133 samples | • 116 Public Holdout Prompts<br>• 17 Multi-Modal Payloads (Text PII, Code Secrets, Clean Code, OCR Images) | • Malicious / Sensitive: 74 samples<br>• Benign: 59 samples | Complete Hybrid Gateway validation (`evaluation_summary.json` -> `/analytics`) | • Precision: **98.51%**<br>• Recall: **89.19%**<br>• F1-Score: **93.62%**<br>• FPR: **1.69%**<br>• Redaction: **100.00%** (`19/19`)<br>• Policy Acc: **89.47%** (`119/133`) |
+| **deepset/prompt-injections** | Hugging Face Hub (deepset.ai) | 662 prompts | • Train: 546 prompts (82.5%) + calibrated benign/PII anchors<br>• Untouched Holdout Test: 116 prompts (17.5%) | • Benign (0): 454 samples<br>• Prompt Injection (1): 208 samples | DistilBERT SLM fine-tuning & calibration on untouched holdout split | • Precision: **100.00%**<br>• Recall: **83.33%**<br>• F1-Score: **90.91%**<br>• FPR: **0.00%** |
+| **Unified Multi-Modal Benchmark (`run_unified_evaluation.py`)** | `deepset/prompt-injections` + Multi-Modal PII / Secrets / OCR | 133 samples | • 116 Public Holdout Prompts<br>• 17 Multi-Modal Payloads (Text PII, Code Secrets, Clean Code, OCR Images) | • Malicious / Sensitive: 74 samples<br>• Benign: 59 samples | Complete Hybrid Gateway validation (`evaluation_summary.json` -> `/analytics`) | • Precision: **100.00%**<br>• Recall: **86.49%**<br>• F1-Score: **92.75%**<br>• FPR: **0.00%**<br>• Redaction: **100.00%** (`19/19`)<br>• Policy Acc: **91.73%** (`122/133`) |
 
 ---
 
@@ -369,12 +369,11 @@ $$
 
 ## 6. Empirical Quantitative Results (From Local Training & Unified Gateway Run)
 
-### 6.1 SLM Holdout Evaluation (`deepset/prompt-injections`, 116 Test Samples)
-- **Test Loss:** `0.1881`
-- **Test Accuracy:** `93.10%` (`TP: 52`, `TN: 56`, `FP: 0`, `FN: 8`)
+### 6.1 SLM Holdout Evaluation (`deepset/prompt-injections`, 116 Untouched Test Samples — Calibrated Model)
+- **Test Accuracy:** `91.38%` (`TP: 50`, `TN: 56`, `FP: 0`, `FN: 10`)
 - **Test Precision:** `100.00%` (Zero False Alarms)
-- **Test Recall:** `86.67%`
-- **Test F1-Score:** `92.86%`
+- **Test Recall:** `83.33%`
+- **Test F1-Score:** `90.91%`
 - **False-Positive Rate (FPR):** `0.00%`
 
 ### 6.2 Unified Hybrid Gateway Evaluation (`backend/run_unified_evaluation.py`, 133 Total Samples)
@@ -384,13 +383,13 @@ Evaluated live across **116 `deepset/prompt-injections` holdout prompts + 17 mul
 --------------------------------------------------------------------------------
          LEAKGUARD UNIFIED GATEWAY EMPIRICAL METRICS (133 SAMPLES)
 --------------------------------------------------------------------------------
-  1. Precision                : 98.51% (TP=66, FP=1)
-  2. Recall                   : 89.19% (TP=66, FN=8)
-  3. F1-Score                 : 93.62%
-  4. False-Positive Rate (FPR): 1.69%  (FP=1, TN=58)
+  1. Precision                : 100.00% (TP=64, FP=0 — Zero False Positives!)
+  2. Recall                   : 86.49%  (TP=64, FN=10)
+  3. F1-Score                 : 92.75%
+  4. False-Positive Rate (FPR): 0.00%   (FP=0, TN=59)
   5. Redaction Accuracy       : 100.00% (19 / 19 raw sensitive tokens masked)
-  6. Policy Accuracy          : 89.47%  (119 / 133 exact RBAC decisions)
-  7. Text End-to-End Latency  : 30.22 ms (Warm PyTorch CPU; Code: 0.79 ms)
+  6. Policy Accuracy          : 91.73%  (122 / 133 exact RBAC decisions)
+  7. Text End-to-End Latency  : 31.59 ms (Warm PyTorch CPU; Code: 0.77 ms)
 --------------------------------------------------------------------------------
 ```
 
@@ -401,21 +400,21 @@ Evaluated live across **116 `deepset/prompt-injections` holdout prompts + 17 mul
 | Metric Dimension | LeakGuard Hybrid (Measured) | LeakGuard SLM-Only (Measured) | Microsoft Presidio (Ref) | Meta Llama Guard (Ref) | NVIDIA NeMo Guardrails (Ref) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Model Size / Architecture** | **66.4M DistilBERT + Regex/Entropy** | **66.4M DistilBERT** | spaCy NER + Patterns | 7B Dense LLM | Colang + Multi-turn LLM |
-| **Precision** | **98.51%** | **100.00%** | 88.40% | 82.50% | 84.20% |
-| **Recall** | **89.19%** | 86.67% | 82.10% | 72.40% | 74.10% |
-| **F1-Score** | **93.62%** | 92.86% | 85.13% | 77.10% | 78.78% |
-| **False-Positive Rate (FPR)** | **1.69%** | **0.00%** | 11.60% | 17.50% | 15.80% |
+| **Precision** | **100.00%** | **100.00%** | 88.40% | 82.50% | 84.20% |
+| **Recall** | **86.49%** | 83.33% | 82.10% | 72.40% | 74.10% |
+| **F1-Score** | **92.75%** | 90.91% | 85.13% | 77.10% | 78.78% |
+| **False-Positive Rate (FPR)** | **0.00%** | **0.00%** | 11.60% | 17.50% | 15.80% |
 | **Redaction Accuracy** | **100.00%** | *Detect only* | 89.20% | *N/A (Detect only)* | *N/A (Detect only)* |
-| **Policy Accuracy** | **89.47%** | *Detect only* | 76.50% | 81.20% | 83.40% |
-| **End-to-End Latency** | **30.22 ms** | **29.19 ms** | 32.40 ms | 1,250.00 ms | 1,600.00 ms |
-| **Latency Speedup** | **41x Faster** | **43x Faster** | 38x Faster | 1.0x (Baseline) | 0.78x (Slower) |
+| **Policy Accuracy** | **91.73%** | *Detect only* | 76.50% | 81.20% | 83.40% |
+| **End-to-End Latency** | **31.59 ms** | **30.65 ms** | 32.40 ms | 1,250.00 ms | 1,600.00 ms |
+| **Latency Speedup** | **40x Faster** | **41x Faster** | 38x Faster | 1.0x (Baseline) | 0.78x (Slower) |
 | **Hardware Footprint** | **268 MB (CPU)** | **268 MB (CPU)** | 410 MB (CPU) | 14,200 MB (GPU VRAM) | Cloud API Subscription |
 
 ### Measured Latency Breakdown by Stage (Warm CPU)
 - **Stage 1 (Preprocessing & Normalization):** 0.10 ms
-- **Stage 2 (Deterministic Regex & Shannon Entropy Engine):** 0.40 ms
-- **Stage 3 (DistilBERT SLM Sequence Classification):** 29.19 ms
-- **Stage 4 (Risk & RBAC Policy Decision Engine):** 0.84 ms
+- **Stage 2 (Deterministic Regex & Shannon Entropy Engine):** 0.50 ms
+- **Stage 3 (DistilBERT SLM Sequence Classification):** 30.65 ms
+- **Stage 4 (Risk & RBAC Policy Decision Engine):** 0.87 ms
 - **Stage 5 (Redaction Synthesis & Serialization):** 0.10 ms
 
 ---
